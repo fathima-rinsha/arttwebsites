@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rinn Collective — Visual Art Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #1a1612; --cream: #f5f0e8; --warm: #e8ddd0;
+    --rust: #b85c38; --gold: #c9a96e; --muted: #8a7d72; --card-bg: #ffffff;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--ink); font-family: 'Jost', sans-serif; font-weight: 300; overflow-x: hidden; cursor: none; }
+  .cursor { width:10px;height:10px;background:var(--rust);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transition:transform 0.15s ease;transform:translate(-50%,-50%); }
+  .cursor-ring { width:36px;height:36px;border:1px solid var(--rust);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:transform 0.35s ease;transform:translate(-50%,-50%); }
+  body::before { content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:0.4; }
+ 
+  /* NAV */
+  nav { position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1.5rem 4rem;background:rgba(245,240,232,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(184,92,56,0.12); }
+  .nav-logo { font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;letter-spacing:0.06em;color:var(--ink);text-decoration:none; }
+  .nav-logo span { color:var(--rust); }
+  .nav-right { display:flex;align-items:center;gap:1rem; }
+  .nav-links { display:flex;gap:2.5rem;list-style:none; }
+  .nav-links a { font-size:0.75rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink);text-decoration:none;position:relative;transition:color 0.2s; }
+  .nav-links a::after { content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--rust);transition:width 0.3s; }
+  .nav-links a:hover { color:var(--rust); }
+  .nav-links a:hover::after { width:100%; }
+  .currency-toggle { display:flex;border:1px solid rgba(26,22,18,0.2);overflow:hidden; }
+  .curr-btn { background:none;border:none;padding:0.45rem 0.9rem;font-family:'Jost',sans-serif;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;cursor:none;color:var(--muted);transition:all 0.2s; }
+  .curr-btn.active { background:var(--ink);color:var(--cream); }
+  .nav-cart { position:relative;background:none;border:1px solid var(--ink);padding:0.6rem 1.4rem;font-family:'Jost',sans-serif;font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink);cursor:none;transition:background 0.25s,color 0.25s; }
+  .nav-cart:hover { background:var(--ink);color:var(--cream); }
+  .cart-badge { position:absolute;top:-8px;right:-8px;background:var(--rust);color:#fff;width:18px;height:18px;border-radius:50%;font-size:0.65rem;display:none;align-items:center;justify-content:center; }
+ 
+  /* HERO */
+  .hero { min-height:100vh;display:grid;grid-template-columns:1fr 1fr;padding-top:80px;overflow:hidden; }
+  .hero-left { display:flex;flex-direction:column;justify-content:center;padding:6rem 4rem;animation:fadeUp 1s ease both; }
+  .hero-eyebrow { font-size:0.7rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--rust);margin-bottom:1.5rem; }
+  .hero-title { font-family:'Cormorant Garamond',serif;font-size:clamp(3.5rem,6vw,6rem);font-weight:300;line-height:1.0;margin-bottom:2rem; }
+  .hero-title em { font-style:italic;color:var(--rust); }
+  .hero-sub { font-size:0.9rem;line-height:1.8;color:var(--muted);max-width:380px;margin-bottom:3rem; }
+  .hero-actions { display:flex;gap:1rem;flex-wrap:wrap; }
+  .btn-primary { background:var(--ink);color:var(--cream);border:none;padding:1rem 2.5rem;font-family:'Jost',sans-serif;font-size:0.75rem;letter-spacing:0.14em;text-transform:uppercase;cursor:none;text-decoration:none;display:inline-block;transition:background 0.25s,transform 0.2s; }
+  .btn-primary:hover { background:var(--rust);transform:translateY(-2px); }
+  .btn-outline { background:transparent;color:var(--ink);border:1px solid var(--ink);padding:1rem 2.5rem;font-family:'Jost',sans-serif;font-size:0.75rem;letter-spacing:0.14em;text-transform:uppercase;cursor:none;text-decoration:none;display:inline-block;transition:background 0.25s,color 0.25s; }
+  .btn-outline:hover { background:var(--ink);color:var(--cream); }
+  .hero-right { position:relative;overflow:hidden;animation:fadeIn 1.2s ease both 0.3s; }
+  .hero-image-grid { position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px; }
+  .hero-img-cell { overflow:hidden;background:var(--warm); }
+  .hero-img-cell canvas { width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.6s ease; }
+  .hero-img-cell:hover canvas { transform:scale(1.06); }
+  .hero-overlay { position:absolute;bottom:2rem;left:2rem;background:rgba(245,240,232,0.95);padding:1.2rem 1.8rem;backdrop-filter:blur(8px); }
+  .hero-stat { font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600; }
+  .hero-stat-label { font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted); }
+ 
+  /* MARQUEE */
+  .marquee-wrap { background:var(--ink);color:var(--cream);padding:0.85rem 0;overflow:hidden; }
+  .marquee-track { display:flex;gap:3rem;animation:marquee 24s linear infinite;white-space:nowrap; }
+  .marquee-item { font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;flex-shrink:0; }
+  .marquee-item span { color:var(--rust);margin:0 1.5rem; }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+ 
+  /* SECTION */
+  section { padding:6rem 4rem; }
+  .section-label { font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--rust);margin-bottom:0.8rem; }
+  .section-title { font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3.5rem);font-weight:300;line-height:1.15;margin-bottom:1rem; }
+  .section-title em { font-style:italic; }
+ 
+  /* SHOP */
+  .shop-header { display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:3rem;flex-wrap:wrap;gap:1.5rem; }
+  .filter-row { display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1.5rem; }
+  .filter-btn { background:none;border:1px solid rgba(26,22,18,0.25);padding:0.55rem 1.4rem;font-family:'Jost',sans-serif;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;cursor:none;color:var(--muted);transition:all 0.2s; }
+  .filter-btn.active,.filter-btn:hover { background:var(--ink);color:var(--cream);border-color:var(--ink); }
+  .sort-select { background:none;border:1px solid rgba(26,22,18,0.25);padding:0.55rem 1.2rem;font-family:'Jost',sans-serif;font-size:0.7rem;color:var(--ink);cursor:none;appearance:none; }
+  .shop-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2.5rem; }
+ 
+  /* CARD */
+  .art-card { background:var(--card-bg);position:relative;transition:transform 0.3s ease,box-shadow 0.3s ease;opacity:0;animation:fadeUp 0.6s ease both; }
+  .art-card:hover { transform:translateY(-6px);box-shadow:0 20px 50px rgba(26,22,18,0.12); }
+  .art-card-img { aspect-ratio:3/4;overflow:hidden;position:relative;background:var(--warm); }
+  .art-card-img canvas { width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.5s ease; }
+  .art-card:hover .art-card-img canvas { transform:scale(1.04); }
+  .art-card-overlay { position:absolute;inset:0;background:rgba(26,22,18,0.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.75rem;opacity:0;transition:opacity 0.3s; }
+  .art-card:hover .art-card-overlay { opacity:1; }
+  .overlay-btn { background:var(--cream);color:var(--ink);border:none;padding:0.75rem 1.8rem;font-family:'Jost',sans-serif;font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;cursor:none;transition:background 0.2s,color 0.2s;width:160px;text-align:center; }
+  .overlay-btn:hover { background:var(--rust);color:#fff; }
+  .overlay-btn.sec { background:transparent;color:var(--cream);border:1px solid rgba(255,255,255,0.5); }
+  .overlay-btn.sec:hover { background:var(--cream);color:var(--ink); }
+  .art-badge { position:absolute;top:1rem;left:1rem;background:var(--rust);color:#fff;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.3rem 0.7rem; }
+  .art-badge.pb { background:#4a5568; }
+  .art-card-info { padding:1.3rem 1.5rem 1.5rem; }
+  .art-title { font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:400;margin-bottom:0.3rem; }
+  .art-meta { font-size:0.68rem;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.9rem; }
+  .art-footer { display:flex;align-items:center;justify-content:space-between; }
+  .art-price { font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600; }
+  .art-price-alt { font-size:0.65rem;color:var(--muted);margin-top:2px; }
+  .add-cart-btn { background:none;border:1px solid var(--ink);width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:none;transition:background 0.2s,color 0.2s;font-size:1.2rem;color:var(--ink); }
+  .add-cart-btn:hover { background:var(--ink);color:var(--cream); }
+ 
+  /* ABOUT */
+  .about-section { background:var(--ink);color:var(--cream);display:grid;grid-template-columns:1fr 1fr;gap:6rem;padding:7rem 4rem; }
+  .about-left { position:relative; }
+  .about-canvas-wrap { aspect-ratio:1;background:var(--warm);overflow:hidden; }
+  .about-canvas-wrap canvas { width:100%;height:100%;display:block; }
+  .about-accent { position:absolute;bottom:-1.5rem;right:-1.5rem;width:60%;aspect-ratio:1;border:1px solid rgba(201,169,110,0.4);z-index:-1; }
+  .about-right { display:flex;flex-direction:column;justify-content:center; }
+  .about-right .section-label { color:var(--gold); }
+  .about-text { font-size:0.9rem;line-height:1.95;color:rgba(245,240,232,0.65);margin-bottom:2rem; }
+  .about-stats { display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;border-top:1px solid rgba(255,255,255,0.1);padding-top:2rem;margin-bottom:2.5rem; }
+  .stat-num { font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;color:var(--gold); }
+  .stat-label { font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(245,240,232,0.4); }
+ 
+  /* COMMISSIONS */
+  .commissions { background:var(--warm);text-align:center;padding:7rem 4rem; }
+  .commission-inner { max-width:620px;margin:0 auto; }
+  .commission-icon { font-size:3rem;margin-bottom:1.5rem;display:block; }
+  .commission-text { font-size:0.9rem;line-height:1.8;color:var(--muted);margin-bottom:2.5rem; }
+  .commission-form { display:flex;flex-direction:column;gap:1rem;text-align:left; }
+  .form-row { display:grid;grid-template-columns:1fr 1fr;gap:1rem; }
+  .form-field { display:flex;flex-direction:column;gap:0.4rem; }
+  .form-field label { font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted); }
+  .form-field input,.form-field textarea,.form-field select { background:var(--cream);border:1px solid rgba(26,22,18,0.18);padding:0.85rem 1rem;font-family:'Jost',sans-serif;font-size:0.85rem;color:var(--ink);outline:none;transition:border-color 0.2s;cursor:none;resize:none; }
+  .form-field input:focus,.form-field textarea:focus { border-color:var(--rust); }
+  .form-field textarea { height:120px; }
+  .submit-btn { background:var(--ink);color:var(--cream);border:none;padding:1.1rem;font-family:'Jost',sans-serif;font-size:0.75rem;letter-spacing:0.18em;text-transform:uppercase;cursor:none;transition:background 0.25s;margin-top:0.5rem; }
+  .submit-btn:hover { background:var(--rust); }
+ 
+  /* CART */
+  .cart-overlay { position:fixed;inset:0;background:rgba(26,22,18,0.5);z-index:800;opacity:0;pointer-events:none;transition:opacity 0.3s; }
+  .cart-overlay.open { opacity:1;pointer-events:all; }
+  .cart-drawer { position:fixed;right:0;top:0;bottom:0;width:420px;max-width:90vw;background:var(--cream);z-index:900;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);display:flex;flex-direction:column;padding:2rem; }
+  .cart-drawer.open { transform:translateX(0); }
+  .cart-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(26,22,18,0.12); }
+  .cart-title { font-family:'Cormorant Garamond',serif;font-size:1.5rem; }
+  .cart-close { background:none;border:none;font-size:1.5rem;cursor:none;color:var(--ink); }
+  .cart-items { flex:1;overflow-y:auto; }
+  .cart-empty { text-align:center;padding:3rem 1rem;color:var(--muted);font-size:0.85rem; }
+  .cart-item { display:grid;grid-template-columns:70px 1fr auto;gap:1rem;padding:1rem 0;border-bottom:1px solid rgba(26,22,18,0.08);align-items:center; }
+  .cart-item-thumb { aspect-ratio:1;overflow:hidden;background:var(--warm); }
+  .cart-item-thumb canvas { width:100%;height:100%;display:block; }
+  .cart-item-name { font-family:'Cormorant Garamond',serif;font-size:1rem; }
+  .cart-item-price { font-size:0.78rem;color:var(--muted); }
+  .cart-item-remove { background:none;border:none;cursor:none;color:var(--muted);font-size:1.1rem; }
+  .cart-footer { padding-top:1.5rem;border-top:1px solid rgba(26,22,18,0.12); }
+  .cart-total-row { display:flex;justify-content:space-between;margin-bottom:1.5rem; }
+  .cart-total-label { font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase; }
+  .cart-total-val { font-family:'Cormorant Garamond',serif;font-size:1.4rem; }
+  .checkout-btn { width:100%;background:var(--ink);color:var(--cream);border:none;padding:1.1rem;font-family:'Jost',sans-serif;font-size:0.75rem;letter-spacing:0.18em;text-transform:uppercase;cursor:none;transition:background 0.25s; }
+  .checkout-btn:hover { background:var(--rust); }
+ 
+  /* TOAST */
+  .toast { position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:var(--cream);padding:0.9rem 2rem;font-size:0.75rem;letter-spacing:0.1em;z-index:9999;transition:transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);white-space:nowrap; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+ 
+  /* MODAL */
+  .modal-overlay { position:fixed;inset:0;background:rgba(26,22,18,0.75);z-index:800;opacity:0;pointer-events:none;transition:opacity 0.3s;display:flex;align-items:center;justify-content:center;padding:2rem; }
+  .modal-overlay.open { opacity:1;pointer-events:all; }
+  .modal { background:var(--cream);max-width:820px;width:100%;display:grid;grid-template-columns:1fr 1fr;transform:translateY(30px);transition:transform 0.4s;max-height:90vh;overflow:auto; }
+  .modal-overlay.open .modal { transform:translateY(0); }
+  .modal-img { overflow:hidden;background:var(--warm);min-height:300px; }
+  .modal-img canvas { width:100%;height:100%;display:block; }
+  .modal-info { padding:2.5rem;display:flex;flex-direction:column; }
+  .modal-close { align-self:flex-end;background:none;border:none;font-size:1.5rem;cursor:none;color:var(--ink);margin-bottom:1rem; }
+  .modal-title { font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:400;margin-bottom:0.5rem; }
+  .modal-meta { font-size:0.72rem;letter-spacing:0.1em;color:var(--muted);margin-bottom:1.5rem; }
+  .modal-desc { font-size:0.85rem;line-height:1.85;color:var(--muted);margin-bottom:2rem;flex:1; }
+  .modal-price { font-family:'Cormorant Garamond',serif;font-size:2rem;margin-bottom:0.3rem; }
+  .modal-price-alt { font-size:0.8rem;color:var(--muted);margin-bottom:1.5rem; }
+ 
+  /* FOOTER */
+  footer { background:var(--ink);color:rgba(245,240,232,0.5);padding:4rem 4rem 2.5rem; }
+  .footer-grid { display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:4rem; }
+  .footer-logo { font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;color:var(--cream);margin-bottom:1rem; }
+  .footer-logo span { color:var(--rust); }
+  .footer-tagline { font-size:0.8rem;line-height:1.7;margin-bottom:1.5rem; }
+  .footer-social { display:flex;gap:1rem; }
+  .social-link { width:36px;height:36px;border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;color:rgba(245,240,232,0.5);text-decoration:none;font-size:0.75rem;transition:all 0.2s; }
+  .social-link:hover { border-color:var(--rust);color:var(--rust); }
+  .footer-col-title { font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--cream);margin-bottom:1.2rem; }
+  .footer-links { list-style:none;display:flex;flex-direction:column;gap:0.7rem; }
+  .footer-links a { font-size:0.8rem;color:rgba(245,240,232,0.45);text-decoration:none;transition:color 0.2s; }
+  .footer-links a:hover { color:var(--rust); }
+  .footer-bottom { display:flex;justify-content:space-between;padding-top:2rem;border-top:1px solid rgba(255,255,255,0.06);font-size:0.7rem; }
+  .footer-bottom a { color:var(--rust);text-decoration:none; }
+ 
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+ 
+  @media(max-width:900px){
+    nav{padding:1.2rem 1.5rem;}
+    .nav-links,.currency-toggle{display:none;}
+    .hero{grid-template-columns:1fr;}
+    .hero-left{padding:4rem 1.5rem 3rem;}
+    .hero-right{height:65vw;position:relative;}
+    .about-section{grid-template-columns:1fr;gap:3rem;padding:4rem 1.5rem;}
+    section{padding:4rem 1.5rem;}
+    .footer-grid{grid-template-columns:1fr 1fr;gap:2rem;}
+    .modal{grid-template-columns:1fr;}
+    .modal-img{aspect-ratio:4/3;}
+    .form-row{grid-template-columns:1fr;}
+    .commissions{padding:4rem 1.5rem;}
+  }
+</style>
+</head>
+<body>
+ 
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="toast" id="toast"></div>
+ 
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Rinn<span>.</span>Collective</a>
+  <ul class="nav-links">
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#commissions">Commissions</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="currency-toggle">
+      <button class="curr-btn active" onclick="setCurrency('SAR',this)">SAR</button>
+      <button class="curr-btn" onclick="setCurrency('INR',this)">INR</button>
+    </div>
+    <button class="nav-cart" onclick="openCart()">
+      Cart <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+  </div>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Khobar, Saudi Arabia · Original Art</p>
+    <h1 class="hero-title">Art That<br><em>Speaks</em><br>in Layers</h1>
+    <p class="hero-sub">Watercolor, Acrylics, Metallic & Coffee paintings — each piece an original. Available in Saudi Arabia & India. Prices shown in SAR or INR.</p>
+    <div class="hero-actions">
+      <a href="#shop" class="btn-primary">Shop 11 Works</a>
+      <a href="#commissions" class="btn-outline">Commission a Piece</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-image-grid" id="heroGrid"></div>
+    <div class="hero-overlay">
+      <div class="hero-stat">11</div>
+      <div class="hero-stat-label">Works Available</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+ 
+<!-- SHOP -->
+<section id="shop">
+  <div class="shop-header">
+    <div>
+      <p class="section-label">The Collection</p>
+      <h2 class="section-title">All <em>Works</em></h2>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterArt('all',this)">All (11)</button>
+        <button class="filter-btn" onclick="filterArt('Original',this)">Originals (10)</button>
+        <button class="filter-btn" onclick="filterArt('Print',this)">Prints (1)</button>
+        <button class="filter-btn" onclick="filterArt('Watercolor',this)">Watercolor</button>
+        <button class="filter-btn" onclick="filterArt('Acrylics',this)">Acrylics</button>
+      </div>
+    </div>
+    <select class="sort-select" onchange="sortArt(this.value)">
+      <option value="featured">Featured</option>
+      <option value="price-asc">Price: Low → High</option>
+      <option value="price-desc">Price: High → Low</option>
+    </select>
+  </div>
+  <div class="shop-grid" id="shopGrid"></div>
+</section>
+ 
+<!-- ABOUT -->
+<div class="about-section" id="about">
+  <div class="about-left">
+    <div class="about-canvas-wrap">
+      <canvas id="aboutCanvas"></canvas>
+    </div>
+    <div class="about-accent"></div>
+  </div>
+  <div class="about-right">
+    <p class="section-label">The Artist</p>
+    <h2 class="section-title" style="color:var(--cream)">A Collective<br>of <em>Vision</em></h2>
+    <p class="about-text">Rinn Collective is a visual art studio based in Khobar, Saudi Arabia — creating abstract, textured, watercolor, and metallic works that blur the boundary between emotion and form.</p>
+    <p class="about-text">Each piece is crafted with intention. From coffee art to metallic originals, every work is available to ship within Saudi Arabia and India. Commissions welcome.</p>
+    <div class="about-stats">
+      <div><div class="stat-num">11</div><div class="stat-label">Works Available</div></div>
+      <div><div class="stat-num">510</div><div class="stat-label">Followers</div></div>
+      <div><div class="stat-num">2</div><div class="stat-label">Currencies</div></div>
+      <div><div class="stat-num">∞</div><div class="stat-label">Passion</div></div>
+    </div>
+    <a href="#commissions" class="btn-primary" style="align-self:flex-start">Commission a Piece</a>
+  </div>
+</div>
+ 
+<!-- COMMISSIONS -->
+<section class="commissions" id="commissions">
+  <div class="commission-inner">
+    <span class="commission-icon">🎨</span>
+    <p class="section-label" style="display:flex;justify-content:center">Bespoke Work</p>
+    <h2 class="section-title">Commission<br><em>Your</em> Piece</h2>
+    <p class="commission-text">Have a vision in mind? I create custom pieces in watercolor, acrylics, metallic, or coffee art — tailored to your space, palette, and feeling. I'll reply within 48 hours.</p>
+    <form class="commission-form" onsubmit="handleCommission(event)">
+      <div class="form-row">
+        <div class="form-field"><label>Your Name</label><input type="text" placeholder="Your name" required></div>
+        <div class="form-field"><label>Email</label><input type="email" placeholder="your@email.com" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Art Style</label>
+          <select><option>Watercolor</option><option>Acrylics on Canvas</option><option>Metallic Painting</option><option>Coffee Art</option><option>Mixed</option></select>
+        </div>
+        <div class="form-field"><label>Budget</label>
+          <select><option>SAR 200–400 / INR 3000–4000</option><option>SAR 400–600 / INR 4000–5500</option><option>SAR 600+ / INR 5500+</option></select>
+        </div>
+      </div>
+      <div class="form-field"><label>Preferred Size</label><input type="text" placeholder="e.g. 40×30 cm, on canvas"></div>
+      <div class="form-field"><label>Tell me your vision</label><textarea placeholder="Colours, mood, subject, where it will hang..."></textarea></div>
+      <button type="submit" class="submit-btn">Send Commission Request →</button>
+    </form>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">Rinn<span>.</span>Collective</div>
+      <p class="footer-tagline">Original art from Khobar, Saudi Arabia. Watercolor, Acrylics, Metallic & Coffee paintings. Prices in SAR & INR. Ships to KSA and India.</p>
+      <div class="footer-social">
+        <a href="https://instagram.com/rinn.collective" class="social-link" target="_blank">IG</a>
+        <a href="https://threads.net/@rinn.collective" class="social-link" target="_blank">TH</a>
+        <a href="mailto:hello@rinncollective.art" class="social-link">@</a>
+      </div>
+    </div>
+    <div>
+      <p class="footer-col-title">Shop</p>
+      <ul class="footer-links">
+        <li><a href="#shop">All Works</a></li>
+        <li><a href="#shop">Originals</a></li>
+        <li><a href="#shop">Prints</a></li>
+        <li><a href="#commissions">Commissions</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Info</p>
+      <ul class="footer-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#">Shipping (KSA & India)</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Contact</p>
+      <ul class="footer-links">
+        <li><a href="mailto:hello@rinncollective.art">Email Us</a></li>
+        <li><a href="#">Khobar, Saudi Arabia</a></li>
+        <li><a href="https://instagram.com/rinn.collective">@rinn.collective</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Rinn Collective. All rights reserved.</span>
+    <span>Khobar, KSA · <a href="#">Privacy Policy</a></span>
+  </div>
+</footer>
+ 
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h3 class="cart-title">Your Cart</h3>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">Your cart is empty.<br>Discover something beautiful.</div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-val" id="cartTotal"></span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+  </div>
+</div>
+ 
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-img" id="modalImgWrap"></div>
+    <div class="modal-info">
+      <button class="modal-close" onclick="closeModalBtn()">✕</button>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-meta" id="modalMeta"></p>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="modal-price-alt" id="modalPriceAlt"></div>
+      <button class="btn-primary" style="width:100%" id="modalAddBtn">Add to Cart</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+// ── DATA ─────────────────────────────────────────────────────
+const artworks = [
+  { id:1,  title:'Terrestrial',         type:'Original', medium:'Watercolor painting',  size:'33×24 cm',      sar:395, inr:3500, cat:'Watercolor', desc:'A delicate watercolor exploration of earth and ground — organic forms layered in translucent washes that evoke roots, soil, and the quiet life beneath our feet.' },
+  { id:2,  title:'Biological Memory',   type:'Print',    medium:'Watercolor painting',  size:'33×24 cm',      sar:495, inr:4000, cat:'Watercolor', desc:'An archival-quality print from the watercolor series. Fluid biomorphic forms suspended in soft colour fields — a meditation on cellular memory and organic structure.' },
+  { id:3,  title:'Microform',           type:'Original', medium:'Watercolor painting',  size:'33×28 cm',      sar:545, inr:5200, cat:'Watercolor', desc:'Microscopic worlds rendered at human scale. Delicate watercolor strokes build complex, almost scientific compositions full of curiosity and wonder.' },
+  { id:4,  title:'Abstract Painting',   type:'Original', medium:'Metallic painting',    size:'40×30 cm',      sar:510, inr:4300, cat:'Metallic',   desc:'Shimmering metallic pigments catch and shift with the light. This original transforms the wall it hangs on — a different piece every hour of the day.' },
+  { id:5,  title:'Decor Piece',         type:'Original', medium:'Watercolor painting',  size:'33×24 cm',      sar:245, inr:3100, cat:'Watercolor', desc:'A refined, intimate watercolor composed for interior spaces. Soft gradients and considered mark-making make it a quiet but powerful presence in any room.' },
+  { id:6,  title:'Brush Stroke',        type:'Original', medium:'Acrylics on canvas',   size:'42×30 cm',      sar:390, inr:3500, cat:'Acrylics',   desc:'The gesture itself is the subject. Bold, confident brush marks in layered acrylics celebrate the physical act of painting — raw, expressive, and immediate.' },
+  { id:7,  title:'Abstract Coffee Art', type:'Original', medium:'Coffee painting',       size:'29×21 cm',      sar:295, inr:3100, cat:'Coffee',     desc:'Brewed coffee transformed into art — warm sepia tones and organic washes created entirely from coffee at different concentrations. Unique and deeply personal.' },
+  { id:8,  title:'River of Thought',    type:'Original', medium:'Acrylics on canvas',   size:'30×40 cm',      sar:545, inr:5200, cat:'Acrylics',   desc:'Flowing layers of acrylic colour wind through the canvas like a river through landscape — a painting about the movement of thought and the passage of feeling.' },
+  { id:9,  title:'Unspoken',            type:'Original', medium:'Acrylics on canvas',   size:'40×40 cm',      sar:350, inr:4100, cat:'Acrylics',   desc:'Some things resist words. This square-format canvas holds tension and calm simultaneously — gestural marks that speak the language of what cannot be said.' },
+  { id:10, title:'Longing',             type:'Original', medium:'Watercolor painting',  size:'21.5×16.5 cm',  sar:210, inr:3000, cat:'Watercolor', desc:'The smallest piece in the collection, but no less powerful. A miniature watercolor study of emotion — quiet, intimate, and full of feeling compressed into a small frame.' },
+  { id:11, title:'Waves of Emotion',    type:'Original', medium:'Acrylics on canvas',   size:'30×30 cm',      sar:260, inr:3200, cat:'Acrylics',   desc:'Rhythmic, sweeping strokes in layered acrylics evoke the rise and fall of feeling. A square canvas of movement and energy that brings life to any wall.' },
+];
+ 
+const styleMap = { Watercolor:'watercolor', Acrylics:'abstract', Metallic:'metallic', Coffee:'coffee' };
+ 
+// ── STATE ─────────────────────────────────────────────────────
+let currency = 'SAR';
+let cart = [];
+let shown = [...artworks];
+ 
+// ── CURRENCY ─────────────────────────────────────────────────
+function setCurrency(c, btn) {
+  currency = c;
+  document.querySelectorAll('.curr-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderShop(shown);
+  updateCartUI();
+}
+const sym = () => currency === 'SAR' ? 'SAR ' : '₹';
+const price = a => currency === 'SAR' ? a.sar : a.inr;
+const fmt = a => sym() + price(a).toLocaleString();
+const alt = a => currency === 'SAR' ? `Also ₹${a.inr.toLocaleString()} INR` : `Also SAR ${a.sar.toLocaleString()}`;
+ 
+// ── GENERATIVE ART ───────────────────────────────────────────
+function drawArt(canvas, seed, style) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width  = canvas.offsetWidth  || 300;
+  const h = canvas.height = canvas.offsetHeight || 300;
+  let x = Math.sin(seed) * 10000;
+  const rng = () => { x = Math.sin(x)*10000; return x - Math.floor(x); };
+  const pals = {
+    watercolor:['#d4c5b0','#8fafa0','#c4b8a8','#b0c4d8','#ddd0c8','#9ab0a0','#c8d4bc'],
+    abstract:  ['#1a1612','#b85c38','#c4a882','#4a5568','#e8ddd0','#8b6f47','#d4956a'],
+    metallic:  ['#c9a96e','#8b7355','#d4b896','#f5e6c8','#a08060','#e0c898','#b8965a'],
+    coffee:    ['#6f4e37','#c4a882','#d2b48c','#f0ebe0','#8b6347','#e0c8a8','#a07850'],
+  };
+  const pal = pals[style] || pals.abstract;
+  ctx.fillStyle = pal[0]; ctx.fillRect(0,0,w,h);
+ 
+  if (style==='watercolor') {
+    for (let i=0;i<28;i++){
+      const grd=ctx.createRadialGradient(rng()*w,rng()*h,0,rng()*w,rng()*h,50+rng()*180);
+      const c=pal[Math.floor(rng()*pal.length)];
+      grd.addColorStop(0,c+'cc'); grd.addColorStop(1,c+'00');
+      ctx.globalAlpha=0.12+rng()*0.4; ctx.fillStyle=grd; ctx.fillRect(0,0,w,h);
+    }
+  } else if (style==='metallic') {
+    const grd=ctx.createLinearGradient(0,0,w,h);
+    pal.forEach((c,i)=>grd.addColorStop(i/(pal.length-1),c));
+    ctx.fillStyle=grd; ctx.fillRect(0,0,w,h);
+    for (let i=0;i<10;i++){
+      ctx.globalAlpha=0.15+rng()*0.35; ctx.fillStyle='rgba(255,255,200,'+rng()*0.25+')';
+      ctx.save(); ctx.translate(rng()*w,rng()*h); ctx.rotate(rng()*Math.PI);
+      ctx.fillRect(-w*0.15,-h*0.015,w*0.3,h*0.03); ctx.restore();
+    }
+  } else if (style==='coffee') {
+    ctx.fillStyle=pal[1]; ctx.fillRect(0,0,w,h);
+    for (let i=0;i<18;i++){
+      ctx.globalAlpha=0.1+rng()*0.5; ctx.strokeStyle=pal[Math.floor(rng()*pal.length)];
+      ctx.lineWidth=0.5+rng()*5;
+      ctx.beginPath(); ctx.moveTo(rng()*w,rng()*h);
+      ctx.bezierCurveTo(rng()*w,rng()*h,rng()*w,rng()*h,rng()*w,rng()*h); ctx.stroke();
+    }
+    for (let i=0;i<8;i++){
+      ctx.globalAlpha=0.05+rng()*0.2; ctx.fillStyle=pal[0];
+      ctx.beginPath(); ctx.ellipse(rng()*w,rng()*h,20+rng()*60,10+rng()*40,rng()*Math.PI,0,Math.PI*2); ctx.fill();
+    }
+  } else {
+    for (let i=0;i<14;i++){
+      ctx.globalAlpha=0.12+rng()*0.5; ctx.fillStyle=pal[Math.floor(rng()*pal.length)];
+      ctx.beginPath();
+      ctx.ellipse(rng()*w,rng()*h,30+rng()*w*0.42,20+rng()*h*0.38,rng()*Math.PI,0,Math.PI*2); ctx.fill();
+    }
+    for (let i=0;i<6;i++){
+      ctx.globalAlpha=0.25+rng()*0.4; ctx.strokeStyle=pal[Math.floor(rng()*pal.length)];
+      ctx.lineWidth=1+rng()*8;
+      ctx.beginPath(); ctx.moveTo(rng()*w,rng()*h);
+      ctx.bezierCurveTo(rng()*w,rng()*h,rng()*w,rng()*h,rng()*w,rng()*h); ctx.stroke();
+    }
+  }
+  for (let i=0;i<1600;i++){
+    ctx.globalAlpha=0.01+rng()*0.018; ctx.fillStyle=rng()>0.5?'#000':'#fff';
+    ctx.fillRect(rng()*w,rng()*h,1+rng()*2,1+rng()*2);
+  }
+  ctx.globalAlpha=1;
+}
+ 
+// ── HERO ─────────────────────────────────────────────────────
+function buildHero() {
+  const grid = document.getElementById('heroGrid');
+  const picks = [0,3,5,7];
+  grid.innerHTML = picks.map(i => {
+    const a = artworks[i];
+    return `<div class="hero-img-cell"><canvas id="hc${a.id}"></canvas></div>`;
+  }).join('');
+  setTimeout(() => {
+    picks.forEach(i => {
+      const a=artworks[i], c=document.getElementById('hc'+a.id);
+      if(c){c.width=c.offsetWidth||400;c.height=c.offsetHeight||400;drawArt(c,a.id*11,styleMap[a.cat]||'abstract');}
+    });
+  },60);
+}
+ 
+// ── SHOP ─────────────────────────────────────────────────────
+function renderShop(items) {
+  shown = items;
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = items.map((a,i) => `
+    <div class="art-card" style="animation-delay:${i*0.06}s">
+      <div class="art-card-img">
+        <canvas id="ac${a.id}"></canvas>
+        <div class="art-badge${a.type==='Print'?' pb':''}">${a.type}</div>
+        <div class="art-card-overlay">
+          <button class="overlay-btn" onclick="openModal(${a.id})">Quick View</button>
+          <button class="overlay-btn sec" onclick="addToCart(${a.id})">Add to Cart</button>
+        </div>
+      </div>
+      <div class="art-card-info">
+        <h3 class="art-title">${a.title}</h3>
+        <p class="art-meta">${a.medium} · ${a.size}</p>
+        <div class="art-footer">
+          <div>
+            <div class="art-price">${fmt(a)}</div>
+            <div class="art-price-alt">${alt(a)}</div>
+          </div>
+          <button class="add-cart-btn" onclick="addToCart(${a.id})">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  setTimeout(() => {
+    items.forEach(a => {
+      const c=document.getElementById('ac'+a.id);
+      if(c){c.width=c.offsetWidth||280;c.height=c.offsetHeight||280;drawArt(c,a.id*13+5,styleMap[a.cat]||'abstract');}
+    });
+  },50);
+}
+ 
+function filterArt(f, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = f==='all' ? [...artworks]
+    : f==='Original'||f==='Print' ? artworks.filter(a=>a.type===f)
+    : artworks.filter(a=>a.cat===f);
+  renderShop(filtered);
+}
+ 
+function sortArt(v) {
+  const s=[...shown];
+  if(v==='price-asc')  s.sort((a,b)=>a.sar-b.sar);
+  if(v==='price-desc') s.sort((a,b)=>b.sar-a.sar);
+  renderShop(s);
+}
+ 
+// ── CART ─────────────────────────────────────────────────────
+function addToCart(id) {
+  const a=artworks.find(x=>x.id===id);
+  if(cart.find(c=>c.id===id)){showToast('Already in cart!');return;}
+  cart.push({...a}); updateCartUI();
+  showToast(`"${a.title}" added ✦`);
+}
+function removeFromCart(id) { cart=cart.filter(a=>a.id!==id); updateCartUI(); }
+function updateCartUI() {
+  const badge=document.getElementById('cartBadge');
+  badge.textContent=cart.length; badge.style.display=cart.length?'flex':'none';
+  const items=document.getElementById('cartItems'), footer=document.getElementById('cartFooter');
+  if(!cart.length){items.innerHTML='<div class="cart-empty">Your cart is empty.<br>Discover something beautiful.</div>';footer.style.display='none';return;}
+  items.innerHTML=cart.map(a=>`
+    <div class="cart-item">
+      <div class="cart-item-thumb"><canvas id="cc${a.id}" width="70" height="70"></canvas></div>
+      <div>
+        <div class="cart-item-name">${a.title}</div>
+        <div class="cart-item-price">${a.medium} · ${a.size}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:0.95rem;">${fmt(a)}</div>
+        <button class="cart-item-remove" onclick="removeFromCart(${a.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+  setTimeout(()=>cart.forEach(a=>{const c=document.getElementById('cc'+a.id);if(c)drawArt(c,a.id*13+5,styleMap[a.cat]||'abstract');}),20);
+  const total=cart.reduce((s,a)=>s+price(a),0);
+  document.getElementById('cartTotal').textContent=sym()+total.toLocaleString();
+  footer.style.display='block';
+}
+function openCart()  { document.getElementById('cartOverlay').classList.add('open');document.getElementById('cartDrawer').classList.add('open'); }
+function closeCart() { document.getElementById('cartOverlay').classList.remove('open');document.getElementById('cartDrawer').classList.remove('open'); }
+ 
+// ── MODAL ─────────────────────────────────────────────────────
+function openModal(id) {
+  const a=artworks.find(x=>x.id===id);
+  document.getElementById('modalTitle').textContent=a.title;
+  document.getElementById('modalMeta').textContent=`${a.medium} · ${a.size} · ${a.type}`;
+  document.getElementById('modalDesc').textContent=a.desc;
+  document.getElementById('modalPrice').textContent=fmt(a);
+  document.getElementById('modalPriceAlt').textContent=alt(a);
+  document.getElementById('modalAddBtn').onclick=()=>{addToCart(id);closeModalBtn();};
+  const wrap=document.getElementById('modalImgWrap');
+  wrap.innerHTML=`<canvas id="mc${id}" style="width:100%;height:100%;display:block;"></canvas>`;
+  setTimeout(()=>{const c=document.getElementById('mc'+id);if(c){c.width=c.offsetWidth||400;c.height=c.offsetHeight||400;drawArt(c,id*13+5,styleMap[a.cat]||'abstract');}},30);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModalOutside(e){if(e.target===document.getElementById('modalOverlay'))closeModalBtn();}
+function closeModalBtn(){document.getElementById('modalOverlay').classList.remove('open');}
+ 
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+ 
+// ── COMMISSION ────────────────────────────────────────────────
+function handleCommission(e){e.preventDefault();showToast('Sent! I\'ll reply within 48 hrs ✦');e.target.reset();}
+ 
+// ── CHECKOUT ──────────────────────────────────────────────────
+function checkout(){showToast('Redirecting… ✦');setTimeout(()=>alert('Payment integration coming soon!\n\nFor now, DM on Instagram: @rinn.collective\nOr email: hello@rinncollective.art\n\nThank you for your interest! 🎨'),600);}
+ 
+// ── MARQUEE ───────────────────────────────────────────────────
+const mItems=['Watercolor Originals','Acrylics on Canvas','Coffee Art','Metallic Paintings','Ships to KSA & India','Commissions Open','SAR & INR Pricing','Abstract Art','11 Works Available'];
+const track=document.getElementById('marqueeTrack');
+track.innerHTML=[...mItems,...mItems,...mItems,...mItems].map(t=>`<span class="marquee-item">${t} <span>✦</span></span>`).join('');
+ 
+// ── CURSOR ────────────────────────────────────────────────────
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';},80);});
+ 
+// ── INIT ──────────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  buildHero();
+  renderShop(artworks);
+  const ac=document.getElementById('aboutCanvas');
+  if(ac){ac.width=ac.offsetWidth||400;ac.height=ac.offsetHeight||400;drawArt(ac,99,'watercolor');}
+});
+</script>
+</body>
+</html>
